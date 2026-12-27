@@ -102,6 +102,18 @@ func CustomerCountry(ctx context.Context, db *pgxpool.Pool, customerID string) (
 	return country, err
 }
 
+// CustomerLimit returns the per-customer transaction cap (txn_limit_minor)
+// stored in the users table. The handler passes this to risk.Input so the
+// EXCEEDS_USER_LIMIT rule can fire when the transaction beats the customer's
+// personal limit, even if it stays under the global high-amount threshold.
+func CustomerLimit(ctx context.Context, db *pgxpool.Pool, customerID string) (int64, error) {
+	var limit int64
+	err := db.QueryRow(ctx, `
+		SELECT txn_limit_minor FROM users WHERE id = $1
+	`, customerID).Scan(&limit)
+	return limit, err
+}
+
 // CountRecentTransactions counts the customer's transactions in the last 5 minutes.
 func CountRecentTransactions(ctx context.Context, db *pgxpool.Pool, customerID string) (int, error) {
 	var count int

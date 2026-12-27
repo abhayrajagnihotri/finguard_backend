@@ -79,11 +79,22 @@ func (h *Handler) CreateTransaction(c *gin.Context) {
 		return
 	}
 
+	// Load the customer's personal transaction limit so the EXCEEDS_USER_LIMIT
+	// rule in the risk engine can compare the amount against their specific cap,
+	// not just the global threshold.
+	userLimit, err := CustomerLimit(c.Request.Context(), h.DB, req.CustomerID)
+	if err != nil {
+		log.Printf("load customer limit failed: %v", err)
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not assess transaction risk"})
+		return
+	}
+
 	assessment := risk.Evaluate(risk.Input{
 		AmountMinor:         req.AmountMinor,
 		RecentCount:         recentCount,
 		CountryCode:         req.CountryCode,
 		ExpectedCountryCode: expectedCountry,
+		UserLimitMinor:      userLimit, // per-customer cap fetched above
 	}, h.RiskConfig)
 
 	triggeredRulesJSON, err := json.Marshal(assessment.TriggeredRules)
