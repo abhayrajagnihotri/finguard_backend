@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS transactions (
         CHECK (risk_score BETWEEN 0 AND 100),
     risk_decision VARCHAR(20) NOT NULL DEFAULT 'pending'
         CHECK (
-            risk_decision IN ('pending', 'approve', 'review', 'flag')
+            risk_decision IN ('pending', 'approved', 'review', 'blocked')
         ),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
