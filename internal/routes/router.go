@@ -2,7 +2,9 @@ package routes
 
 import (
 	"finguard/internal/transaction"
+	"time"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -10,6 +12,16 @@ import (
 // Register mounts all API routes onto the Gin engine.
 // Add new handlers here as the API grows.
 func Register(r *gin.Engine, db *pgxpool.Pool, riskCfg transaction.RiskCfg) {
+	// Allow the React dev server (and production build) to call this API.
+	r.Use(cors.New(cors.Config{
+		AllowOrigins:     []string{"http://localhost:5173", "http://localhost:4173"},
+		AllowMethods:     []string{"GET", "POST", "OPTIONS"},
+		AllowHeaders:     []string{"Content-Type"},
+		ExposeHeaders:    []string{"Content-Length"},
+		AllowCredentials: false,
+		MaxAge:           12 * time.Hour,
+	}))
+
 	txHandler := &transaction.Handler{
 		DB:         db,
 		RiskConfig: riskCfg.Config,
