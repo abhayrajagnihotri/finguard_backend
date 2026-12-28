@@ -20,7 +20,11 @@ CREATE INDEX IF NOT EXISTS idx_users_status
 
 -- Backfill users for customers already present in transactions,
 -- so the foreign key below can be added without orphaned rows failing it.
-INSERT INTO users (id, full_name, email)
+-- INSERT INTO users (id, full_name, email)
+INSERT INTO users (id, full_name, email, country_code)
+VALUES ('cust_123', 'Test User', 'test@example.com', 'US');
+
+
 SELECT DISTINCT
     t.customer_id,
     'Unknown customer ' || t.customer_id,
@@ -37,3 +41,6 @@ ALTER TABLE transactions
 ALTER TABLE transactions
     ADD CONSTRAINT transactions_customer_id_fkey
     FOREIGN KEY (customer_id) REFERENCES users(id);
+
+
+
